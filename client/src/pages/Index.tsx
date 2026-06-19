@@ -1,54 +1,21 @@
-import { useState } from 'react';
-import { AuthProvider, useAuth } from '@/contexts/AuthContext';
-import LoginPage from '@/components/LoginPage';
-import AppLayout, { PageKey } from '@/components/AppLayout';
-import DashboardPage from '@/pages/DashboardPage';
-import InventoryPage from '@/pages/InventoryPage';
-import ImportsPage from '@/pages/ImportsPage';
-import ExportsPage from '@/pages/ExportsPage';
-import SuppliersPage from '@/pages/SuppliersPage';
-import DepartmentsPage from '@/pages/DepartmentsPage';
-import RequestsPage from '@/pages/RequestsPage';
-import ReturnsPage from '@/pages/ReturnsPage';
-import UsersPage from '@/pages/UsersPage';
-import NotificationsPage from '@/pages/NotificationsPage';
-import ProfilePage from '@/pages/ProfilePage';
-import ReportsPage from '@/pages/ReportsPage';
-
-const pages: Record<PageKey, React.ComponentType> = {
-  dashboard: DashboardPage,
-  inventory: InventoryPage,
-  imports: ImportsPage,
-  exports: ExportsPage,
-  suppliers: SuppliersPage,
-  departments: DepartmentsPage,
-  requests: RequestsPage,
-  returns: ReturnsPage,
-  users: UsersPage,
-  notifications: NotificationsPage,
-  profile: ProfilePage,
-  reports: ReportsPage,
-};
+import { useAuth } from '@/contexts/AuthContext';
+import AppLayout from '@/components/AppLayout';
+import { Outlet, Navigate } from 'react-router-dom';
 
 function AppContent() {
   const { isLoggedIn } = useAuth();
-  const [currentPage, setCurrentPage] = useState<PageKey>('dashboard');
 
-  if (!isLoggedIn) return <LoginPage />;
-
-  const PageComponent = pages[currentPage];
+  if (!isLoggedIn) {
+    return <Navigate to="/login" replace />;
+  }
 
   return (
-    <AppLayout currentPage={currentPage} onNavigate={setCurrentPage}>
-      <PageComponent />
+    <AppLayout>
+      <Outlet />
     </AppLayout>
   );
 }
 
 export default function Index() {
-  return (
-    <AuthProvider>
-      <AppContent />
-    </AuthProvider>
-  );
+  return <AppContent />;
 }

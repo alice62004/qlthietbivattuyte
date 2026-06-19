@@ -3,9 +3,9 @@
 -- Hệ thống Quản lý Kho Thiết bị Y tế Bệnh viện
 -- ============================================
 
-CREATE DATABASE IF NOT EXISTS medequip_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE medequip_db;
-
+-- CREATE DATABASE IF NOT EXISTS medequip_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+-- USE medequip_db;
+USE railway;
 -- 1. Bảng Khoa (Cần tạo trước vì nhiều bảng khác tham chiếu tới)
 CREATE TABLE IF NOT EXISTS khoa (
     ma_khoa VARCHAR(20) PRIMARY KEY,
@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS nguoi_dung (
     ho_ten VARCHAR(100) NOT NULL,
     email VARCHAR(100) UNIQUE NOT NULL,
     mat_khau VARCHAR(255) NOT NULL,
-    vai_tro ENUM('ADMIN','NV_KHO','TRUONG_KHOA','QL_KHO') NOT NULL DEFAULT 'TRUONG_KHOA',
+    vai_tro ENUM('ADMIN','NV_KHO','TRUONG_KHOA','QL_KHO','QL_KHOA') NOT NULL DEFAULT 'TRUONG_KHOA',
     ma_khoa VARCHAR(20) NULL,
     trang_thai BOOLEAN DEFAULT TRUE,
     so_lan_dang_nhap_sai INT DEFAULT 0,
@@ -276,6 +276,24 @@ CREATE TABLE IF NOT EXISTS phieu_yeu_cau_nhap (
     FOREIGN KEY (nguoi_duyet) REFERENCES nguoi_dung(ma_nguoi_dung)
 );
 
+-- 14. Bảng Đăng ký tài khoản (Yêu cầu tạo tài khoản mới)
+CREATE TABLE IF NOT EXISTS dang_ky_tai_khoan (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    ho_ten VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    mat_khau VARCHAR(255) NOT NULL COMMENT 'Mật khẩu đã được hash (VD: bcrypt)',
+    so_dien_thoai VARCHAR(20),
+    vai_tro_mong_muon ENUM('NV_KHO','TRUONG_KHOA','QL_KHO','QL_KHOA') NOT NULL DEFAULT 'TRUONG_KHOA',
+    ma_khoa VARCHAR(20) NULL,
+    trang_thai ENUM('CHO_DUYET', 'DA_DUYET', 'TU_CHOI') DEFAULT 'CHO_DUYET',
+    ngay_dang_ky DATETIME DEFAULT CURRENT_TIMESTAMP,
+    ngay_duyet DATETIME NULL,
+    nguoi_duyet VARCHAR(20) NULL,
+    ly_do_tu_choi TEXT NULL,
+    FOREIGN KEY (ma_khoa) REFERENCES khoa(ma_khoa),
+    FOREIGN KEY (nguoi_duyet) REFERENCES nguoi_dung(ma_nguoi_dung)
+);
+
 -- ============================================
 -- DỮ LIỆU MẪU (mật khẩu: 123456)
 -- ============================================
@@ -293,7 +311,8 @@ INSERT IGNORE INTO nguoi_dung (ma_nguoi_dung, ho_ten, email, mat_khau, vai_tro, 
 ('ND-003', 'Trưởng khoa Nội', 'khoanoi@benhvien.vn', '$2b$10$z04YEefPoGr2UnW5g.aS9uGaSqO0I.PelKqY0FH4nNVSs9M/W3VP.', 'TRUONG_KHOA', 'K-001'),
 ('ND-004', 'Trưởng khoa Ngoại', 'khoangoai@benhvien.vn', '$2b$10$z04YEefPoGr2UnW5g.aS9uGaSqO0I.PelKqY0FH4nNVSs9M/W3VP.', 'TRUONG_KHOA', 'K-002'),
 ('ND-005', 'Trưởng khoa Sản', 'khoasan@benhvien.vn', '$2b$10$z04YEefPoGr2UnW5g.aS9uGaSqO0I.PelKqY0FH4nNVSs9M/W3VP.', 'TRUONG_KHOA', 'K-003'),
-('ND-006', 'Lê Văn Quản Lý', 'qlkho@benhvien.vn', '$2b$10$z04YEefPoGr2UnW5g.aS9uGaSqO0I.PelKqY0FH4nNVSs9M/W3VP.', 'QL_KHO', NULL);
+('ND-006', 'Lê Văn Quản Lý Kho', 'qlkho@benhvien.vn', '$2b$10$z04YEefPoGr2UnW5g.aS9uGaSqO0I.PelKqY0FH4nNVSs9M/W3VP.', 'QL_KHO', NULL),
+('ND-007', 'Phạm Thị Quản Lý Khoa', 'qlkhoa@benhvien.vn', '$2b$10$z04YEefPoGr2UnW5g.aS9uGaSqO0I.PelKqY0FH4nNVSs9M/W3VP.', 'QL_KHOA', NULL);
 
 INSERT IGNORE INTO nha_cung_cap (ma_nha_cung_cap, ten_nha_cung_cap, dia_chi, so_dien_thoai) VALUES
 ('NCC-001', 'Công ty Phương Nam', '123 Đường ABC, Quận 1, TP.HCM', '02838000001'),
@@ -312,3 +331,8 @@ INSERT IGNORE INTO ton_kho (ma_ton_kho, ma_thiet_bi, so_luong_kho, so_luong_hu, 
 
 INSERT IGNORE INTO thong_bao (tieu_de, noi_dung, loai, nguoi_nhan, da_doc) VALUES
 ('Hệ thống đã nâng cấp', 'MedEquip đã được cập nhật lên v4.', 'info', 'ND-001', FALSE);
+
+INSERT IGNORE INTO dang_ky_tai_khoan (ho_ten, email, mat_khau, so_dien_thoai, vai_tro_mong_muon, ma_khoa, trang_thai) VALUES
+('Nguyễn Văn An', 'dangky1@benhvien.vn', '$2b$10$z04YEefPoGr2UnW5g.aS9uGaSqO0I.PelKqY0FH4nNVSs9M/W3VP.', '0987654321', 'TRUONG_KHOA', 'K-001', 'CHO_DUYET'),
+('Lê Thị Hiền ', 'choduyet2@benhvien.vn', '$2b$10$z04YEefPoGr2UnW5g.aS9uGaSqO0I.PelKqY0FH4nNVSs9M/W3VP.', '0987654322', 'NV_KHO', NULL, 'CHO_DUYET'),
+('Trần Văn Bình', 'tuchoi3@benhvien.vn', '$2b$10$z04YEefPoGr2UnW5g.aS9uGaSqO0I.PelKqY0FH4nNVSs9M/W3VP.', '0987654323', 'QL_KHO', NULL, 'TU_CHOI');

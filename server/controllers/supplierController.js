@@ -23,9 +23,9 @@ export async function getAllSuppliers(req, res) {
 export async function createSupplier(req, res) {
   try {
     const { tenNhaCungCap, diaChi, soDienThoai, email } = req.body;
-    
+
     if (!tenNhaCungCap) return res.json({ success: false, message: "Tên nhà cung cấp là bắt buộc." });
-    
+
     // Kiểm tra Số điện thoại: chỉ số, 10-11 ký tự
     if (soDienThoai) {
       if (!/^\d{10,11}$/.test(soDienThoai)) {
@@ -56,7 +56,7 @@ export async function updateSupplier(req, res) {
     const id = req.params.id;
 
     if (!tenNhaCungCap) return res.json({ success: false, message: "Tên nhà cung cấp là bắt buộc." });
-    
+
     // Kiểm tra Số điện thoại: chỉ số, 10-11 ký tự
     if (soDienThoai) {
       if (!/^\d{10,11}$/.test(soDienThoai)) {
@@ -81,13 +81,13 @@ export async function updateSupplier(req, res) {
 export async function deleteSupplier(req, res) {
   try {
     const { id } = req.params;
-    
+
     // Kiểm tra xem có bất kỳ thiết bị nào liên kết không (kể cả thiết bị đã ngừng hoạt động)
     const [equipment] = await pool.query("SELECT ma_thiet_bi FROM thiet_bi WHERE ma_nha_cung_cap = ?", [id]);
     if (equipment.length > 0) {
-      return res.json({ 
-        success: false, 
-        message: `Không thể xóa nhà cung cấp này vì hiện đang có ${equipment.length} thiết bị liên kết trong hệ thống.` 
+      return res.json({
+        success: false,
+        message: `Không thể xóa nhà cung cấp này vì hiện đang có ${equipment.length} thiết bị liên kết trong hệ thống.`
       });
     }
 

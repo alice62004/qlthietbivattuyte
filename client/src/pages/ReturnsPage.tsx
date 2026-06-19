@@ -335,7 +335,7 @@ export default function ReturnsPage() {
     try {
       // Gửi yêu cầu gia hạn thông qua luồng Yêu cầu cấp phát
       const result = await fetchApi<{ success: boolean; message: string }>('/requests', {
-        method: 'POST',
+        method: 'POST', 
         body: JSON.stringify({ 
           maNguoiYeuCau: user?.maNguoiDung,
           maKhoa: user?.maKhoa,
@@ -422,44 +422,44 @@ export default function ReturnsPage() {
   }, {} as Record<string, any[]>);
 
   return (
-    <div className="space-y-4 animate-fade-in">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-card p-4 rounded-xl border">
-        <div>
-          <h2 className="text-lg font-semibold flex items-center gap-2">
-            <RotateCcw className="w-5 h-5 text-primary" /> Quản lý Trả thiết bị
-          </h2>
-          <p className="text-sm text-muted-foreground mt-1">Trưởng khoa khai báo trả thiết bị, NV Kho quét mã hoặc xác nhận để tăng Tồn kho.</p>
+      <div className="space-y-4 animate-fade-in">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-card p-4 rounded-xl border">
+          <div>
+            <h2 className="text-lg font-semibold flex items-center gap-2">
+              <RotateCcw className="w-5 h-5 text-primary" /> Quản lý Trả thiết bị
+            </h2>
+            <p className="text-sm text-muted-foreground mt-1">Trưởng khoa khai báo trả thiết bị, NV Kho quét mã hoặc xác nhận để tăng Tồn kho.</p>
+          </div>
+          <div className="flex gap-2">
+            {canConfirm && (
+              <Button onClick={() => setScanOpen(true)} className="bg-foreground text-background hover:bg-foreground/80">
+                <Camera className="w-4 h-4 mr-2" /> Quét QR Nhập kho
+              </Button>
+            )}
+            {user?.vaiTro === 'TRUONG_KHOA' && (
+              <Button 
+                variant="outline" 
+                onClick={() => setDueDialogOpen(true)}
+                className="relative border-destructive/30 text-destructive hover:bg-destructive/5"
+              >
+                <Info className="w-4 h-4 mr-2" /> Thiết bị đến hạn
+                {dueAllocations.length > 0 && (
+                  <span className="absolute -top-2 -right-2 bg-destructive text-white text-[10px] font-bold w-5 h-5 flex items-center justify-center rounded-full shadow-sm animate-pulse">
+                    {dueAllocations.length}
+                  </span>
+                )}
+              </Button>
+            )}
+            {canCreate && (
+              <Button onClick={() => {
+                setForm({ ghiChu: '', chiTiet: [] });
+                setDialogOpen(true);
+              }} className="gradient-primary text-primary-foreground">
+                <Plus className="w-4 h-4 mr-2" /> Khai báo Trả thiết bị
+              </Button>
+            )}
+          </div>
         </div>
-        <div className="flex gap-2">
-          {canConfirm && (
-            <Button onClick={() => setScanOpen(true)} className="bg-foreground text-background hover:bg-foreground/80">
-              <Camera className="w-4 h-4 mr-2" /> Quét QR Nhập kho
-            </Button>
-          )}
-          {user?.vaiTro === 'TRUONG_KHOA' && (
-            <Button 
-              variant="outline" 
-              onClick={() => setDueDialogOpen(true)}
-              className="relative border-destructive/30 text-destructive hover:bg-destructive/5"
-            >
-              <Info className="w-4 h-4 mr-2" /> Thiết bị đến hạn
-              {dueAllocations.length > 0 && (
-                <span className="absolute -top-2 -right-2 bg-destructive text-white text-[10px] font-bold w-5 h-5 flex items-center justify-center rounded-full shadow-sm animate-pulse">
-                  {dueAllocations.length}
-                </span>
-              )}
-            </Button>
-          )}
-          {canCreate && (
-            <Button onClick={() => {
-              setForm({ ghiChu: '', chiTiet: [] });
-              setDialogOpen(true);
-            }} className="gradient-primary text-primary-foreground">
-              <Plus className="w-4 h-4 mr-2" /> Khai báo Trả thiết bị
-            </Button>
-          )}
-        </div>
-      </div>
 
       <Tabs defaultValue="active" className="w-full">
         <div className="flex justify-between items-center mb-4">

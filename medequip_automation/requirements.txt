@@ -1,0 +1,15 @@
+# MedEquip Automation – Python Dependencies
+# Cài đặt: pip install -r requirements.txt
+
+# ── WebDriver & Selenium ──────────────────────
+selenium==4.21.0
+webdriver-manager==4.0.1
+
+# ── Test Framework ────────────────────────────
+pytest==8.2.0
+pytest-html==4.1.1          # HTML report đẹp
+pytest-metadata==3.1.1      # Metadata cho report
+pytest-ordering==0.6        # Sắp xếp thứ tự test
+
+# ── Utilities ─────────────────────────────────
+colorama==0.4.6              # Màu sắc terminal trên Windows

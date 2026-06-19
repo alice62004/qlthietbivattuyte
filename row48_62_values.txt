@@ -1,0 +1,42 @@
+Cell B49: Out of scope
+Cell B50: Age
+Cell B51: Partition
+Cell C51: Range
+Cell D51: Test Value
+Cell E51: Expected Result
+Cell F51: Applied Technique
+Cell B52: valid range
+Cell C52: 15-100
+Cell D52: 50
+Cell E52: Accept
+Cell F52: EP
+Cell B53: Min boundary
+Cell C53:  =15 
+Cell D53: 15
+Cell E53: Accept
+Cell F53: BVA
+Cell B54: Above min (min+1)
+Cell C54: >15
+Cell D54: 16
+Cell E54: Accept
+Cell F54: BVA
+Cell B55: Below min (min-1)
+Cell C55: <15
+Cell D55: 14
+Cell E55: Reject -chưa đủ tuổi
+Cell F55: BVA
+Cell B56: Max boundary
+Cell C56:  =100
+Cell D56: 100
+Cell E56: Accept
+Cell F56: BVA
+Cell B57: Below max (max-1)
+Cell C57: <100
+Cell D57: 99
+Cell E57: Accept
+Cell F57: BVA
+Cell B58: Above max (max+1)
+Cell C58: >100
+Cell D58: 101
+Cell E58: Reject - vượt quá tuổi cho phép
+Cell F58: BVA

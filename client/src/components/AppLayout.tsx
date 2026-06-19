@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { UserRole, ROLE_LABELS } from '@/types';
 import { store } from '@/lib/store';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -23,28 +24,36 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
-  { key: 'dashboard', label: 'Tổng quan', icon: <LayoutDashboard className="w-5 h-5" />, roles: ['ADMIN', 'NV_KHO', 'TRUONG_KHOA', 'QL_KHO'] },
+  { key: 'dashboard', label: 'Tổng quan', icon: <LayoutDashboard className="w-5 h-5" />, roles: ['ADMIN', 'NV_KHO', 'TRUONG_KHOA', 'QL_KHO', 'QL_KHOA'] },
   { key: 'inventory', label: 'Quản lý Kho', icon: <Package className="w-5 h-5" />, roles: ['ADMIN', 'NV_KHO', 'QL_KHO', 'TRUONG_KHOA'] },
   { key: 'suppliers', label: 'Nhà cung cấp', icon: <Truck className="w-5 h-5" />, roles: ['ADMIN', 'NV_KHO', 'QL_KHO'] },
-  { key: 'departments', label: 'Khoa', icon: <Building2 className="w-5 h-5" />, roles: ['ADMIN', 'NV_KHO', 'QL_KHO'] },
+  { key: 'departments', label: 'Khoa', icon: <Building2 className="w-5 h-5" />, roles: ['ADMIN', 'NV_KHO', 'QL_KHO', 'QL_KHOA'] },
   { key: 'requests', label: 'Yêu cầu cấp phát', icon: <FileText className="w-5 h-5" />, roles: ['ADMIN', 'TRUONG_KHOA', 'NV_KHO', 'QL_KHO'] },
   { key: 'returns', label: 'Trả thiết bị', icon: <RotateCcw className="w-5 h-5" />, roles: ['TRUONG_KHOA', 'NV_KHO', 'ADMIN', 'QL_KHO'] },
   { key: 'reports', label: 'Báo cáo thống kê', icon: <BarChart3 className="w-5 h-5" />, roles: ['ADMIN', 'NV_KHO', 'TRUONG_KHOA', 'QL_KHO'] },
   { key: 'users', label: 'Quản lý Tài khoản', icon: <Users className="w-5 h-5" />, roles: ['ADMIN'] },
-  { key: 'notifications', label: 'Thông báo', icon: <Bell className="w-5 h-5" />, roles: ['ADMIN', 'NV_KHO', 'TRUONG_KHOA', 'QL_KHO'] },
-  { key: 'profile', label: 'Trang cá nhân', icon: <UserCircle className="w-5 h-5" />, roles: ['ADMIN', 'NV_KHO', 'TRUONG_KHOA', 'QL_KHO'] },
+  { key: 'notifications', label: 'Thông báo', icon: <Bell className="w-5 h-5" />, roles: ['ADMIN', 'NV_KHO', 'TRUONG_KHOA', 'QL_KHO', 'QL_KHOA'] },
+  { key: 'profile', label: 'Trang cá nhân', icon: <UserCircle className="w-5 h-5" />, roles: ['ADMIN', 'NV_KHO', 'TRUONG_KHOA', 'QL_KHO', 'QL_KHOA'] },
 ];
 
-interface AppLayoutProps {
-  currentPage: PageKey;
-  onNavigate: (page: PageKey) => void;
-  children: React.ReactNode;
-}
-
-export default function AppLayout({ currentPage, onNavigate, children }: AppLayoutProps) {
+export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, logout } = useAuth();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const pathname = location.pathname;
+  let currentPage: PageKey = 'dashboard';
+  const pathKey = pathname.substring(1);
+  if (pathKey && navItems.some(item => item.key === pathKey)) {
+    currentPage = pathKey as PageKey;
+  }
+
+  const onNavigate = (key: PageKey) => {
+    navigate(key === 'dashboard' ? '/' : `/${key}`);
+  };
 
   if (!user) return null;
 

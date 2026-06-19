@@ -114,3 +114,70 @@ export async function deleteUser(req, res) {
     res.status(500).json({ success: false, message: "Lỗi máy chủ." });
   }
 }
+
+// Quản lý Yêu cầu Đăng ký (Admin)
+export async function getRegistrations(req, res) {
+  try {
+    const [rows] = await pool.query("SELECT * FROM dang_ky_tai_khoan ORDER BY ngay_dang_ky DESC");
+    res.json({ success: true, data: rows });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: "Lỗi máy chủ." });
+  }
+}
+
+export async function approveRegistration(req, res) {
+  try {
+    const { id } = req.params;
+    const [rows] = await pool.query("SELECT * FROM dang_ky_tai_khoan WHERE id = ?", [id]);
+    if (rows.length === 0) return res.status(404).json({ success: false, message: "Không tìm thấy yêu cầu." });
+
+    const request = rows[0];
+    if (request.trang_thai !== 'CHO_DUYET') {
+      return res.status(400).json({ success: false, message: "Yêu cầu này đã được xử lý." });
+    }
+
+    // Nếu là TRUONG_KHOA cho một khoa cụ thể, vô hiệu hóa Trưởng khoa cũ
+    if (request.vai_tro_mong_muon === 'TRUONG_KHOA' && request.ma_khoa) {
+      await pool.query(
+        "UPDATE nguoi_dung SET trang_thai = FALSE WHERE vai_tro = 'TRUONG_KHOA' AND ma_khoa = ?",
+        [request.ma_khoa]
+      );
+    }
+
+    const newUserId = "ND-" + String(Date.now()).slice(-6);
+
+    // Thêm vào nguoi_dung
+    await pool.query(
+      "INSERT INTO nguoi_dung (ma_nguoi_dung, ho_ten, email, mat_khau, vai_tro, ma_khoa, so_dien_thoai, trang_thai) VALUES (?, ?, ?, ?, ?, ?, ?, TRUE)",
+      [newUserId, request.ho_ten, request.email, request.mat_khau, request.vai_tro_mong_muon, request.ma_khoa || null, request.so_dien_thoai || null]
+    );
+
+    // Cập nhật trạng thái yêu cầu
+    await pool.query(
+      "UPDATE dang_ky_tai_khoan SET trang_thai = 'DA_DUYET', ngay_duyet = CURRENT_TIMESTAMP, nguoi_duyet = ? WHERE id = ?",
+      [req.user?.userId || null, id]
+    );
+
+    res.json({ success: true, message: "Đã phê duyệt yêu cầu đăng ký." });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: "Lỗi máy chủ." });
+  }
+}
+
+export async function rejectRegistration(req, res) {
+  try {
+    const { id } = req.params;
+    const { lyDo } = req.body;
+    await pool.query(
+      "UPDATE dang_ky_tai_khoan SET trang_thai = 'TU_CHOI', ly_do_tu_choi = ?, ngay_duyet = CURRENT_TIMESTAMP, nguoi_duyet = ? WHERE id = ?",
+      [lyDo || null, req.user?.userId || null, id]
+    );
+    res.json({ success: true, message: "Đã từ chối yêu cầu đăng ký." });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: "Lỗi máy chủ." });
+  }
+}
+

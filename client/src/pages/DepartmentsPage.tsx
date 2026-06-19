@@ -20,7 +20,7 @@ export default function DepartmentsPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Khoa | null>(null);
 
-  const canEdit = user?.vaiTro === 'ADMIN';
+  const canEdit = user?.vaiTro === 'ADMIN' || user?.vaiTro === 'QL_KHOA';
   const allocations = store.getAllocations();
 
   const [form, setForm] = useState({ tenKhoa: '', moTa: '', trangThai: true });

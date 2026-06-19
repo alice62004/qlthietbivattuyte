@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Search, Package, FileInput, FileOutput, Trash2, Pencil, X, Eye, Plus, Image as ImageIcon } from 'lucide-react';
+import { Search, Package, FileInput, FileOutput, Trash2, Pencil, X, Eye, Plus, Image as ImageIcon, AlertTriangle } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -24,7 +24,7 @@ function StockView({ onRefresh }: { onRefresh: () => void }) {
   const [editOpen, setEditOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState<any>(null);
   const [saving, setSaving] = useState(false);
-  
+
   const inventory = store.getInventory();
   const equipment = store.getEquipment();
   const suppliers = store.getSuppliers();
@@ -52,14 +52,14 @@ function StockView({ onRefresh }: { onRefresh: () => void }) {
           return {
             ...a,
             thietBi: eq,
-            soLuongKho: 0, 
+            soLuongKho: 0,
             soLuongDangDung: a.soLuongCapPhat,
             soLuongHu: 0,
             maTonKho: a.maPhieu,
             donGia: 0
           };
         })
-        .filter(d => 
+        .filter(d =>
           String(d.thietBi?.tenThietBi || '').toLowerCase().includes(search.toLowerCase()) ||
           String(d.maThietBi || '').toLowerCase().includes(search.toLowerCase())
         );
@@ -69,14 +69,14 @@ function StockView({ onRefresh }: { onRefresh: () => void }) {
         thietBi: equipment.find(e => e.maThietBi === inv.maThietBi),
       })).filter(d => {
         const matchSearch = String(d.thietBi?.tenThietBi || '').toLowerCase().includes(search.toLowerCase()) ||
-                            String(d.maThietBi || '').toLowerCase().includes(search.toLowerCase());
+          String(d.maThietBi || '').toLowerCase().includes(search.toLowerCase());
         if (!matchSearch) return false;
-        
+
         if (filterStatus === 'TRONG_KHO') return d.soLuongKho > 0;
         if (filterStatus === 'DANG_DUNG') return d.soLuongDangDung > 0;
         if (filterStatus === 'HU_HONG') return d.soLuongHu > 0;
         if (filterStatus === 'HET_HANG') return (d.soLuongKho === 0 && d.soLuongDangDung === 0 && d.soLuongHu === 0);
-        
+
         return true;
       });
     }
@@ -89,7 +89,7 @@ function StockView({ onRefresh }: { onRefresh: () => void }) {
       const valA = (a.donGia || 0) * qtyA;
       const valB = (b.donGia || 0) * qtyB;
 
-      switch(sortOption) {
+      switch (sortOption) {
         case 'nameAsc': return nameA.localeCompare(nameB);
         case 'nameDesc': return nameB.localeCompare(nameA);
         case 'qtyAsc': return qtyA - qtyB;
@@ -142,7 +142,7 @@ function StockView({ onRefresh }: { onRefresh: () => void }) {
       let res;
       if (selectedItem) res = await apiUpdateEquipment(selectedItem.maThietBi, form);
       else res = await apiCreateEquipment(form as any);
-      
+
       if (res.success) {
         toast({ title: 'Thành công', description: selectedItem ? 'Đã cập nhật' : 'Đã thêm mới' });
         setEditOpen(false);
@@ -216,15 +216,15 @@ function StockView({ onRefresh }: { onRefresh: () => void }) {
 
       {!isTrưởngKhoa && (
         <div className="bg-primary/5 border border-primary/20 rounded-xl p-4 flex justify-between items-center shadow-sm">
-           <div>
-             <h3 className="text-sm text-primary font-semibold mb-1">Tổng giá trị tài sản hệ thống</h3>
-             <p className="text-xs text-muted-foreground">Dựa trên đơn giá lô nhập gần nhất</p>
-           </div>
-           <div className="text-2xl font-bold font-mono text-primary">
-              {new Intl.NumberFormat('vi-VN').format(
-                data.reduce((sum, d) => sum + ((d.donGia || 0) * (d.soLuongKho + d.soLuongDangDung + d.soLuongHu)), 0)
-              )} đ
-           </div>
+          <div>
+            <h3 className="text-sm text-primary font-semibold mb-1">Tổng giá trị tài sản hệ thống</h3>
+            <p className="text-xs text-muted-foreground">Dựa trên đơn giá lô nhập gần nhất</p>
+          </div>
+          <div className="text-2xl font-bold font-mono text-primary">
+            {new Intl.NumberFormat('vi-VN').format(
+              data.reduce((sum, d) => sum + ((d.donGia || 0) * (d.soLuongKho + d.soLuongDangDung + d.soLuongHu)), 0)
+            )} đ
+          </div>
         </div>
       )}
 
@@ -251,17 +251,29 @@ function StockView({ onRefresh }: { onRefresh: () => void }) {
             </tr>
           </thead>
           <tbody className="divide-y divide-border/50">
-            {data.map(d => (
-              <tr 
-                key={d.maTonKho} 
-                className="hover:bg-muted/30 transition-colors cursor-pointer group"
+            {data.map(d => {
+              // BUG-009 fix: cảnh báo khi soLuongKho <= nguongCanhBao (dùng <= thay vì <)
+              const isLowStock = !isTrưởngKhoa &&
+                d.thietBi?.nguongCanhBao != null &&
+                d.soLuongKho <= d.thietBi.nguongCanhBao;
+              return (
+              <tr
+                key={d.maTonKho}
+                className={`transition-colors cursor-pointer group ${
+                  isLowStock
+                    ? 'bg-destructive/5 hover:bg-destructive/10 border-l-4 border-l-destructive'
+                    : 'hover:bg-muted/30'
+                }`}
                 onClick={() => { setSelectedItem(d.thietBi); setDetailOpen(true); }}
               >
                 <td className="p-4">
-                  <div className="font-medium text-foreground group-hover:text-primary transition-colors">{d.thietBi?.tenThietBi || 'Thiết bị không xác định'}</div>
+                  <div className={`font-medium transition-colors flex items-center gap-2 ${isLowStock ? 'text-destructive' : 'text-foreground group-hover:text-primary'}`}>
+                    {isLowStock && <AlertTriangle className="w-4 h-4 text-destructive shrink-0" />}
+                    {d.thietBi?.tenThietBi || 'Thiết bị không xác định'}
+                  </div>
                   <div className="text-xs font-mono text-muted-foreground mt-0.5">{d.maThietBi}</div>
                 </td>
-                
+
                 {isTrưởngKhoa ? (
                   <>
                     <td className="p-4 text-center">
@@ -306,7 +318,8 @@ function StockView({ onRefresh }: { onRefresh: () => void }) {
                   </>
                 )}
               </tr>
-            ))}
+              );
+            })}
           </tbody>
         </table>
       </div>
@@ -437,8 +450,8 @@ export default function InventoryPage() {
           {isTrưởngKhoa ? 'Thiết bị đang mượn' : 'Quản lý kho'}
         </h1>
         <p className="text-muted-foreground">
-          {isTrưởngKhoa 
-            ? 'Danh sách thiết bị mà khoa đang mượn và quản lý.' 
+          {isTrưởngKhoa
+            ? 'Danh sách thiết bị mà khoa đang mượn và quản lý.'
             : 'Theo dõi tồn kho, quản lý nhập xuất và thiết bị.'}
         </p>
       </div>
@@ -467,7 +480,7 @@ export default function InventoryPage() {
         <TabsContent value="stock" className="outline-none">
           <StockView onRefresh={triggerRefresh} />
         </TabsContent>
-        
+
         {!isTrưởngKhoa && (
           <>
             <TabsContent value="imports" className="outline-none">

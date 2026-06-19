@@ -9,6 +9,22 @@ import { refreshData } from './dataLoader';
 import { NguoiDung, ThietBi, NhaCungCap, Khoa, PhieuYeuCauCapPhat, PhieuNhapKho, PhieuXuatKho, PhieuCapPhat, PhieuBaoHuHong, UserRole, PhieuYeuCauNhap, PhieuTraThietBi } from '@/types';
 
 // ---- Users ----
+export async function apiGetRegistrations() {
+  if (isMockMode()) return { success: true, data: [] };
+  return fetchApi<any>('/users/registrations/all');
+}
+
+export async function apiApproveRegistration(id: string) {
+  if (isMockMode()) return { success: true };
+  const result = await fetchApi<any>(`/users/registrations/${id}/approve`, { method: 'POST' });
+  if (result.success) await refreshData('users');
+  return result;
+}
+
+export async function apiRejectRegistration(id: string, lyDo?: string) {
+  if (isMockMode()) return { success: true };
+  return fetchApi<any>(`/users/registrations/${id}/reject`, { method: 'POST', body: JSON.stringify({ lyDo }) });
+}
 export async function apiCreateUser(data: { hoTen: string; email: string; matKhau: string; vaiTro: UserRole }) {
   if (isMockMode()) {
     const users = store.getUsers();

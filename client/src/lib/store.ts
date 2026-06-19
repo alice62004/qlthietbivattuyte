@@ -5,6 +5,8 @@ const defaultUsers: NguoiDung[] = [
   { maNguoiDung: 'ND-002', hoTen: 'Trần Thị Kho', email: 'kho@benhvien.vn', matKhau: '123456', vaiTro: 'NV_KHO', trangThai: true, ngayTao: '2026-01-01', ngayCapNhat: '2026-01-01' },
   { maNguoiDung: 'ND-003', hoTen: 'Lê Minh Khoa', email: 'truongkhoa@benhvien.vn', matKhau: '123456', vaiTro: 'TRUONG_KHOA', trangThai: true, ngayTao: '2026-01-01', ngayCapNhat: '2026-01-01' },
   { maNguoiDung: 'ND-004', hoTen: 'Nguyễn Thị Lan', email: 'lan@benhvien.vn', matKhau: '123456', vaiTro: 'TRUONG_KHOA', trangThai: true, ngayTao: '2026-01-01', ngayCapNhat: '2026-01-01' },
+  { maNguoiDung: 'ND-005', hoTen: 'Lê Văn Quản Lý Kho', email: 'qlkho@benhvien.vn', matKhau: '123456', vaiTro: 'QL_KHO', trangThai: true, ngayTao: '2026-01-01', ngayCapNhat: '2026-01-01' },
+  { maNguoiDung: 'ND-006', hoTen: 'Phạm Thị Quản Lý Khoa', email: 'qlkhoa@benhvien.vn', matKhau: '123456', vaiTro: 'QL_KHOA', trangThai: true, ngayTao: '2026-01-01', ngayCapNhat: '2026-01-01' },
 ];
 
 const defaultEquipment: ThietBi[] = [

@@ -1,5 +1,5 @@
 // v4: bỏ NV_BV, chỉ còn 3 role
-export type UserRole = 'ADMIN' | 'NV_KHO' | 'TRUONG_KHOA' | 'QL_KHO';
+export type UserRole = 'ADMIN' | 'NV_KHO' | 'TRUONG_KHOA' | 'QL_KHO' | 'QL_KHOA';
 
 export interface NguoiDung {
   maNguoiDung: string;
@@ -255,6 +255,7 @@ export interface PhieuYeuCauNhap {
 // ──────── Constants ────────
 export const ROLE_LABELS: Record<UserRole, string> = {
   ADMIN: 'Admin',
+  QL_KHOA: 'Quản lý Khoa',
   QL_KHO: 'Quản lý Kho',
   NV_KHO: 'Nhân viên Kho',
   TRUONG_KHOA: 'Trưởng Khoa',
@@ -262,6 +263,7 @@ export const ROLE_LABELS: Record<UserRole, string> = {
 
 export const ROLE_COLORS: Record<UserRole, string> = {
   ADMIN: 'bg-destructive/10 text-destructive',
+  QL_KHOA: 'bg-purple-100 text-purple-700',
   QL_KHO: 'bg-indigo-100 text-indigo-700',
   NV_KHO: 'bg-primary/10 text-primary',
   TRUONG_KHOA: 'bg-warning/10 text-warning',

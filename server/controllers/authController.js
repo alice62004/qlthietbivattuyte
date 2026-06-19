@@ -81,3 +81,63 @@ export async function changePassword(req, res) {
     res.status(500).json({ success: false, message: "Lỗi máy chủ." });
   }
 }
+
+// Chức năng: Đăng ký tài khoản
+export async function register(req, res) {
+  try {
+    const { hoTen, email, matKhau, soDienThoai, vaiTroMongMuon, maKhoa } = req.body;
+
+    if (!hoTen || !email || !matKhau || !vaiTroMongMuon) {
+      return res.status(400).json({ success: false, message: "Vui lòng nhập đầy đủ thông tin bắt buộc." });
+    }
+
+    // Validate email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      return res.status(400).json({ success: false, message: "Định dạng email không hợp lệ." });
+    }
+
+    // Validate password strength
+    if (matKhau.length < 8) return res.status(400).json({ success: false, message: "Mật khẩu phải có ít nhất 8 ký tự." });
+    if (!/[A-Z]/.test(matKhau)) return res.status(400).json({ success: false, message: "Mật khẩu phải có ít nhất 1 chữ hoa." });
+    if (!/[0-9]/.test(matKhau)) return res.status(400).json({ success: false, message: "Mật khẩu phải có ít nhất 1 chữ số." });
+
+    // Check if email exists in nguoi_dung or dang_ky_tai_khoan
+    const [existingUsers] = await pool.query("SELECT email FROM nguoi_dung WHERE email = ?", [email]);
+    if (existingUsers.length > 0) {
+      return res.status(409).json({ success: false, message: "Email đã được sử dụng." });
+    }
+
+    const [existingRequests] = await pool.query("SELECT email FROM dang_ky_tai_khoan WHERE email = ?", [email]);
+    if (existingRequests.length > 0) {
+      return res.status(409).json({ success: false, message: "Email đang chờ duyệt hoặc đã bị từ chối." });
+    }
+
+    // Hash password
+    const hash = await bcrypt.hash(matKhau, 10);
+
+    // Insert into dang_ky_tai_khoan
+    await pool.query(
+      "INSERT INTO dang_ky_tai_khoan (ho_ten, email, mat_khau, so_dien_thoai, vai_tro_mong_muon, ma_khoa, trang_thai) VALUES (?, ?, ?, ?, ?, ?, 'CHO_DUYET')",
+      [hoTen, email, hash, soDienThoai || null, vaiTroMongMuon, maKhoa || null]
+    );
+
+    res.status(201).json({ success: true, message: "Đăng ký thành công, vui lòng chờ quản trị viên duyệt." });
+  } catch (err) {
+    console.error("Register error:", err);
+    res.status(500).json({ success: false, message: "Lỗi máy chủ." });
+  }
+}
+
+// Chức năng: Lấy danh sách khoa cho form đăng ký (public)
+export async function getPublicDepartments(req, res) {
+  try {
+    const [rows] = await pool.query(
+      "SELECT ma_khoa as maKhoa, ten_khoa as tenKhoa FROM khoa WHERE trang_thai = TRUE ORDER BY CAST(SUBSTRING(ma_khoa, 3) AS UNSIGNED) ASC"
+    );
+    res.json({ success: true, departments: rows });
+  } catch (err) {
+    console.error("Get public departments error:", err);
+    res.status(500).json({ success: false, message: "Lỗi máy chủ." });
+  }
+}

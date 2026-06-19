@@ -1,0 +1,23 @@
+Sheet Name: RTM
+Row 2:  |  |  | RTM |  |  |  | 
+Row 3: Requirement ID |  |  | Requirement ID | Requirement Description | Test Case ID | Status (Pass/Fail) | Bug ID (If Fail)
+Row 4: REQ-REG-01 |  |  | REQ-REG-01 | Kiểm tra tính hợp lệ của First Name và Last Name (độ dài, ký tự cho phép) | T295, T296, T297, T298, T299 | Fail | TWS-4, TWS-5, TWS-6, TWS-7
+Row 5: REQ-REG-01 |  |  |  |  |  |  | 
+Row 6: REQ-REG-01 |  |  |  |  |  |  | 
+Row 7: REQ-REG-01 |  |  |  |  |  |  | 
+Row 8: REQ-REG-01 |  |  |  |  |  |  | 
+Row 9: REQ-REG-01 |  |  |  |  |  |  | 
+Row 10: REQ-REG-01 |  |  |  |  |  |  | 
+Row 11: REQ-REG-02 |  |  | REQ-REG-02 | Kiểm tra định dạng Email và xử lý lỗi trùng lặp Email | T300, T301, T302, T303 | Pass | TWS-8
+Row 12: REQ-REG-02 |  |  |  |  |  |  | 
+Row 13: REQ-REG-02 |  |  |  |  |  |  | 
+Row 14: REQ-REG-02 |  |  |  |  |  |  | 
+Row 15: REQ-REG-02 |  |  |  |  |  |  | 
+Row 16: REQ-REG-03 |  |  | REQ-REG-03 | Kiểm tra độ dài và độ phức tạp của Mật khẩu (Password) | T304, T305, T306, T307, T308, T309 | Fail | TWS-9, TWS-10, TWS-11, TWS-12, TWS-13
+Row 17: REQ-REG-03 |  |  |  |  |  |  | 
+Row 18: REQ-REG-03 |  |  |  |  |  |  | 
+Row 19: REQ-REG-03 |  |  |  |  |  |  | 
+Row 20: REQ-REG-03 |  |  |  |  |  |  | 
+Row 21: REQ-REG-03 |  |  |  |  |  |  | 
+Row 22: REQ-REG-04 |  |  | REQ-REG-04 | Kiểm tra tính toàn vẹn của Form và So sánh dữ liệu (Form Validation) | T293, T294, T310, T311, T312 | Pass | No defects found
+Row 23: REQ-REG-04 |  |  |  |  |  |  | 

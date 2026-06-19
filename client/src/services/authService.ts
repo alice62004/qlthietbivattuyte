@@ -28,7 +28,17 @@ export interface ChangePasswordRequest {
   newPassword: string;
 }
 
+export interface RegisterRequest {
+  hoTen: string;
+  email: string;
+  matKhau: string;
+  soDienThoai: string;
+  vaiTroMongMuon: string;
+  maKhoa: string;
+}
+
 // Mock state
+
 const loginAttempts: Record<string, { count: number; lockedUntil?: number }> = {};
 
 function mockLogin(req: LoginRequest): Promise<LoginResponse> {
@@ -59,6 +69,19 @@ function mockLogin(req: LoginRequest): Promise<LoginResponse> {
   return delay({ success: true, user, token });
 }
 
+function mockRegister(req: RegisterRequest): Promise<{ success: boolean; message: string }> {
+  const users = store.getUsers();
+  const exists = users.find(u => u.email === req.email);
+  if (exists) return delay({ success: false, message: 'Email đã được sử dụng.' });
+  
+  if (req.matKhau.length < 8 || !/[A-Z]/.test(req.matKhau) || !/[0-9]/.test(req.matKhau)) {
+    return delay({ success: false, message: 'Mật khẩu không đủ mạnh.' });
+  }
+
+  // Chức năng mock không lưu vào DB dang_ky_tai_khoan thật, chỉ trả về thành công
+  return delay({ success: true, message: 'Đăng ký thành công, vui lòng chờ quản trị viên duyệt.' });
+}
+
 // US-001: Đăng nhập
 export async function loginApi(req: LoginRequest): Promise<LoginResponse> {
   if (isMockMode()) return mockLogin(req);
@@ -85,4 +108,19 @@ export async function changePasswordApi(userId: string, req: ChangePasswordReque
     return delay({ success: true, message: 'Đổi mật khẩu thành công!' });
   }
   return fetchApi(`/auth/change-password`, { method: 'PUT', body: JSON.stringify({ userId, ...req }) });
+}
+
+// Đăng ký
+export async function registerApi(req: RegisterRequest): Promise<{ success: boolean; message: string }> {
+  if (isMockMode()) return mockRegister(req);
+  return fetchApi('/auth/register', { method: 'POST', body: JSON.stringify(req) });
+}
+
+// Lấy danh sách khoa công khai (phục vụ đăng ký)
+export async function getPublicDepartmentsApi(): Promise<{ success: boolean; departments: { maKhoa: string; tenKhoa: string }[] }> {
+  if (isMockMode()) {
+    const depts = store.getDepartments().map(d => ({ maKhoa: d.maKhoa, tenKhoa: d.tenKhoa }));
+    return delay({ success: true, departments: depts });
+  }
+  return fetchApi('/auth/public/departments');
 }

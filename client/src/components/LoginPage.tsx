@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,6 +11,7 @@ import { isMockMode } from '@/services/api';
 
 export default function LoginPage() {
   const { login } = useAuth();
+  const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -117,6 +119,20 @@ export default function LoginPage() {
                   'Đăng nhập'
                 )}
               </Button>
+
+              <div className="text-center mt-4">
+                <p className="text-sm text-muted-foreground">
+                  Chưa có tài khoản?{' '}
+                  <button 
+                    type="button" 
+                    onClick={() => navigate('/register')}
+                    className="text-primary hover:underline font-medium"
+                    disabled={loading}
+                  >
+                    Đăng ký ngay
+                  </button>
+                </p>
+              </div>
             </form>
 
             {isMockMode() && (
@@ -125,6 +141,8 @@ export default function LoginPage() {
                 <div className="grid grid-cols-2 gap-2">
                   {[
                     { label: 'Admin', email: 'admin@benhvien.vn' },
+                    { label: 'QL Khoa', email: 'qlkhoa@benhvien.vn' },
+                    { label: 'QL Kho', email: 'qlkho@benhvien.vn' },
                     { label: 'NV Kho', email: 'kho@benhvien.vn' },
                     { label: 'Trưởng Khoa', email: 'khoanoi@benhvien.vn' },
                   ].map(item => (

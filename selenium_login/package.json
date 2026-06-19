@@ -1,0 +1,13 @@
+{
+  "name": "selenium-auto-login",
+  "version": "1.0.0",
+  "description": "Script tự động đăng nhập website sử dụng Selenium WebDriver và Node.js",
+  "main": "login_automation.js",
+  "type": "module",
+  "scripts": {
+    "start": "node login_automation.js"
+  },
+  "dependencies": {
+    "selenium-webdriver": "^4.22.0"
+  }
+}
