@@ -42,7 +42,7 @@ npm run dev
 ## Tài khoản mẫu (mật khẩu: 123456)
 Hệ thống v4 **đã lược bỏ tài khoản Nhân viên Bệnh viện (NV_BV)**:
 - **Admin**: admin@benhvien.vn
-- **Nhân viên Kho (NV_KHO)**: kho@benhvien.vn
+- **Nhân viên Kho (NV_KHO)**: kho@benhvien.vn/qlkho@benhvien.vn
 - **Quản lý Khoa (QL_KHOA)**: qlkhoa@benhvien.vn
 - **Trưởng Khoa (TRUONG_KHOA)**: khoanoi@benhvien.vn (K-001)
 khoangoai@benhvien.vn (K-002)
@@ -81,3 +81,7 @@ Mật khẩu chung cho tất cả: 123456
 
 > 📝 **Lưu ý trong phiên bản API:** 
 > Vui lòng đảm bảo các biến môi trường trong file `server/.env` (DB_HOST, DB_NAME, JWT_SECRET, CLIENT_URL) được set chính xác để tránh lỗi CORS trong việc truyền/tải tệp Excel.
+
+test hệ thống
+Terminal 1: Chạy lệnh node start_test_server.js
+Terminal 2: Chạy lệnh node test_toan_he_thong.js
