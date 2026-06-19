@@ -85,3 +85,6 @@ Mật khẩu chung cho tất cả: 123456
 test hệ thống
 Terminal 1: Chạy lệnh node start_test_server.js
 Terminal 2: Chạy lệnh node test_toan_he_thong.js
+
+
+bổ sung"# hethongqlvattuyte" 
